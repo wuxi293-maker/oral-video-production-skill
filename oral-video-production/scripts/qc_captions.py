@@ -10,7 +10,12 @@
 用法：
   python3 qc_captions.py final.mp4 --json-out caption_qc.json --contact-sheet caption_qc.jpg
 
-  # 默认区域：1080×1920 底部字幕条 120,1132,840,94
+  # 模板预设（三套模板的字幕区不同，先选 preset）
+  python3 qc_captions.py final.mp4 --preset tp01
+  python3 qc_captions.py final.mp4 --preset tp02
+  python3 qc_captions.py final.mp4 --preset tp03
+
+  # 自定义区域
   python3 qc_captions.py final.mp4 --region 120,1132,840,94
 
 注意：
@@ -168,11 +173,23 @@ def write_contact_sheet(
         raise SystemExit(f"[ERROR] 生成联系表失败:\n{p.stderr.decode('utf-8', 'replace')[:2000]}")
 
 
+PRESETS: dict[str, tuple[int, int, int, int]] = {
+    # 通用底部字幕条（1080×1920）
+    "bottom": (120, 1132, 840, 94),
+    # TP01 明黄信息版
+    "tp01": (116, 1119, 848, 141),
+    # TP02 酒红卡片版
+    "tp02": (120, 1132, 840, 94),
+    # TP03 黑网格灰卡版
+    "tp03": (116, 1096, 848, 94),
+}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="字幕条空白/低文字帧检查")
     ap.add_argument("video")
-    ap.add_argument("--preset", choices=["bottom"], default="bottom", help="内置区域预设；默认 1080×1920 底部字幕条")
-    ap.add_argument("--region", default=None, help="自定义 x,y,w,h；默认底部字幕条 120,1132,840,94")
+    ap.add_argument("--preset", choices=["bottom", "tp01", "tp02", "tp03"], default="bottom", help="内置区域预设：bottom / tp01 / tp02 / tp03")
+    ap.add_argument("--region", default=None, help="自定义 x,y,w,h，优先于 preset")
     ap.add_argument("--sample-width", type=int, default=420)
     ap.add_argument("--window", type=int, default=3, help="邻域半径（帧）")
     ap.add_argument("--ratio", type=float, default=0.55, help="低于邻域中位数的比例即报警")
@@ -188,9 +205,7 @@ def main() -> int:
     if args.region:
         region = parse_region(args.region)
     else:
-        region = (120, 1132, 840, 94)
-        if args.preset != "bottom":
-            raise SystemExit("[ERROR] 目前只内置底部字幕条区域，请用 --region 指定")
+        region = PRESETS[args.preset]
 
     ffmpeg = which("ffmpeg", args.ffmpeg)
     frames, sw, sh = read_gray_frames(ffmpeg, video, region, args.sample_width)
