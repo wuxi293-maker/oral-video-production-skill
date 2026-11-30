@@ -183,59 +183,49 @@ export const enterStyle = (kind: TransitionKind, p: number) => {
 
 ## 5. 标题与卡片
 
-TP02：
+**当前没有模板骨架**（2026-11-30 清空）。新模板落地前，标题、卡片、媒体窗位置都从真实版式量出来，写进新的 `references/tpXX-名称.md`，不要把旧坐标硬套。
+
+骨架分两层即可：
 
 ```tsx
-<AbsoluteFill style={{ backgroundColor: "#C51E24" }}>
-  <div style={{ position: "absolute", left: 48, top: 56, width: 984, height: 1808, border: "1.5px solid rgba(255,245,228,.58)" }} />
-  <div style={{ position: "absolute", left: 94, top: 112, width: 892, height: 1696, border: "1px solid rgba(255,245,228,.32)" }} />
-  <div style={{ position: "absolute", left: 105, top: 262, width: 870, height: 1296, background: "#EDE6DA", borderRadius: 54 }} />
-  <div style={{ position: "absolute", left: 120, top: 292, width: 840, height: 840, background: "#050403", borderRadius: "38px 38px 0 0", overflow: "hidden" }}>
-    {/* 媒体层 */}
-  </div>
+<AbsoluteFill style={{ backgroundColor: "底色" }}>
+  {/* 背景层：网格/纹理/压暗 */}
+  {/* 外卡 + 内卡 + 媒体窗 */}
   <CaptionBar text={caption} />
   <Title lines={titleLines} />
 </AbsoluteFill>
 ```
 
-TP01：
-
-```tsx
-<AbsoluteFill style={{ backgroundColor: "#080B0F" }}>
-  <TopScrim />
-  <Header />
-  <TitleBlock />
-  <InfoCard card={card} />
-</AbsoluteFill>
-```
-
-具体坐标见 `tp01-blueprint-news.md` / `tp02-red-cream-oral.md`。
+- 嵌套圆角要同心：外卡半径最大，每向内缩一圈，半径同步减掉 inset。
+- 媒体窗、信息卡、字幕条共用同一套半径规则，别各写一套。
+- 标题左对齐、加粗，宽度铺满卡内安全区，不满行才缩字号。
 
 ## 6. 底部字幕：常驻底板
 
+下面是中性占位实现，颜色、圆角、描边、字号都按新模板替换：
+
 ```tsx
+const CAPTION_BOX = { left: 120, top: 1132, width: 840, height: 94 };
+
 const CaptionBar = ({ text }: { text: string }) => (
   <div
     style={{
       position: "absolute",
-      left: 120,
-      top: 1132,
-      width: 840,
-      height: 94,
-      borderRadius: "0 0 34px 34px",
-      background: "linear-gradient(180deg, #E03A3A, #C51E24)",
+      ...CAPTION_BOX,
+      borderRadius: 18,
+      background: "rgba(0,0,0,.55)",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      boxShadow: "0 6px 18px rgba(0,0,0,.18)",
+      overflow: "hidden",
     }}
   >
     <div
       style={{
-        width: 780,
+        width: CAPTION_BOX.width - 60,
         color: "#fff",
         fontFamily: "Noto Sans CJK SC, sans-serif",
-        fontSize: 35,
+        fontSize: 34,
         fontWeight: 700,
         lineHeight: 1.15,
         textAlign: "center",
@@ -255,7 +245,7 @@ const CaptionBar = ({ text }: { text: string }) => (
 const caption = captions.find((c) => frame >= c.start && frame < c.end)?.text ?? "";
 ```
 
-底部整句字幕**不要做透明度淡出/淡入**：`CaptionBar` 常驻，文字直接换。TP02 样例 v1/v2 的 `Subtitle` 做了 4 帧淡入/3 帧淡出，导致每个句界有 1 帧空白；这是已知缺陷，不要复刻。需要入场动画时，只给素材内重点提示，不给底部整句字幕。
+底部整句字幕**不要做透明度淡出/淡入**：`CaptionBar` 常驻，文字直接换。历史样例里做过“每条字幕 4 帧淡入、3 帧淡出”，结果每个句界空一帧；这是已知缺陷，不要复刻。需要入场动画时，只给素材内重点提示，不给底部整句字幕。
 
 ## 7. 素材内重点提示
 
@@ -287,7 +277,7 @@ const CalloutLayer = ({ c, frame }: { c: Callout; frame: number }) => {
 };
 ```
 
-- 放在媒体窗容器内（`left 120, top 292, w 840, h 840`），不是全屏绝对坐标。
+- 放在媒体窗容器内，坐标按当前版式取，不要用全屏绝对坐标硬套旧值。
 - 一次只渲染一条：`callouts.filter(c => frame >= c.start && frame < c.end).slice(-1)`。
 - 位置按镜头主体避让；不要固定死在一个坐标。
 - `statement` 样式可放大到 54–64px，加半透明底板。
