@@ -1,27 +1,30 @@
 # 口播视频制作 Skill
 
-`oral-video-production`：从飞书脚本/配音到竖屏成片的可复用 Skill。包含 Remotion 工程骨架、字幕/转场实现、交付前自检脚本与抖音安全区参考。
+`oral-video-production`：从飞书脚本/配音到竖屏成片的可复用 Skill。包含 Remotion 工程骨架、三套已登记模板、字幕/转场实现、交付前自检脚本与抖音安全区参考。
 
-> 版本：Skill v1.2 · 2026-11-30  
-> 模板：无（2026-11-30 清空，待新建）  
+> 版本：Skill v1.3 · 2026-11-30  
+> 模板：TP01 明黄信息版 / TP02 酒红卡片版 / TP03 黑网格灰卡版  
 > 仓库：https://github.com/wuxi293-maker/oral-video-production-skill
 
 ## 这套 Skill 解决什么
 
 - 口播不固定单镜 3 秒，按脚本语义和语音节奏切。
 - 硬切为主，转场只放在章节/时空跳点，不逐切点堆；可用多种样式。
-- 素材内重点提示按词级时间轴出现，入场用遮罩/弹入/上滑/模糊。
+- 素材内重点提示按词级时间轴出现，入场用遮罩/弹入/上滑/模糊；TP03 另有居中冲击字幕。
 - 底部整句字幕底板常驻、文字瞬时换字，避免句界闪空；一句可跨镜头。
-- BGM 用抖音热门曲、不用 AI 生成，增益约 0.20。
+- BGM 用抖音热门曲、不用 AI 生成，增益约 0.20（TP03 为 0.28）。
 - 制作完成后必须自检：素材—音频对应、素材异常、字幕闪动、抖音字幕和操作安全区。
 
-## 模板状态
+## 模板
 
-**当前模板库为空**，`assets/template-registry.json` 的 `templates` 为 `[]`。
+| 编号 | 名称 | 适用 | 说明卡 | 预览 |
+|---|---|---|---|---|
+| TP01 | 明黄信息版 | 资讯口播、数据解读、产业分析 | `references/tp01-amber-info.md` | https://aka.doubaocdn.com/s/g4wx45oPmB |
+| TP02 | 酒红卡片版 | 叙事口播、历史对照、身份反转 | `references/tp02-wine-card.md` | https://aka.doubaocdn.com/s/fQl5RoB0cs |
+| TP03 | 黑网格灰卡版 | 工业调查、产业对抗、事实核查 | `references/tp03-grid-gray.md` | https://aka.doubaocdn.com/s/RiAVW5WwjI |
 
-- 没有模板时不套旧版式；先跟用户确认视觉方向、版式骨架和配色。
-- 新模板从 TP01 起编号，先跑真实样片，再写说明卡并登记注册表。
-- 旧 TP01 蓝图资讯版、TP02 红米口播版已于 2026-11-30 清空。
+- 每张说明卡都记了：版面坐标、圆角/字体/配色、动效与声音、**当初的原始要求**、**反复强调的硬约束**、复用清单、已知坑。
+- 新模板从 TP04 起编号；旧 TP01/TP02 已于 2026-11-30 清空，与现编号无继承关系。
 
 ## 目录
 
@@ -36,6 +39,9 @@ oral-video-production/
 │   ├── remotion-patterns.md
 │   ├── self-check.md
 │   ├── samples.md
+│   ├── tp01-amber-info.md
+│   ├── tp02-wine-card.md
+│   ├── tp03-grid-gray.md
 │   └── audit-2026-11-27.md
 ├── scripts/
 │   ├── qc_video.py
@@ -54,7 +60,6 @@ oral-video-production/
 手动安装：
 
 ```bash
-git clone https://github.com/wuxi293-maker/oral-video-production-skill.git
 cp -a oral-video-production-skill/oral-video-production \
   <workspace>/.user_skills/oral-video-production
 ```
@@ -70,9 +75,14 @@ cp -a oral-video-production-skill/oral-video-production \
 
 ## 样片
 
-当前无模板样片。新增模板后登记到 `references/samples.md` 与 `assets/template-registry.json`。
+三套模板都有真实成片样片，登记在 `references/samples.md`：
+
+- TP01：`03_AI攻克黎曼猜想_v9.mp4`（101.2s）
+- TP02：`05_一百年_中国从求人变成被求_v2.mp4`（33.6s）
+- TP03：`04_福特建得起厂，却等不来宁王一个点头_v3.mp4`（31.34s）
 
 ## 已知边界
 
 - 仓库不保存样片和 JPG 二进制，样片/预览用 CDN；Skill 运行不依赖它们。
-- 模板清空后，`references/audit-2026-11-27.md` 里的对照结论只作历史参考。
+- TP01 源工程已不在本机，坐标为成片反测（±3px）；TP02/TP03 有对应 Remotion 工程路径。
+- TP02 历史样片的字幕带 4/3 帧淡入淡出，属已知缺陷；模板已改为常驻换字。
