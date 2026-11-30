@@ -1,17 +1,80 @@
 {
-  "version": "2.0",
+  "version": "3.0",
   "updated": "2026-11-30",
-  "templates": [],
-  "legacy": [
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "videoBitrate": "12Mbps",
+    "audio": "AAC 192k / 48kHz",
+    "cover": "1080x1440 (3:4)"
+  },
+  "templates": [
     {
       "id": "TP01",
-      "status": "cleared",
-      "notes": "2026-11-30 随模板库清空；说明卡、预览、坐标全部移除"
+      "name": "明黄信息版",
+      "status": "active",
+      "version": "1.0",
+      "use": "资讯型口播、数据解读、产业分析；信息点密、要杂志排版感",
+      "signature": "黄纸底 + 白色细外框 + 深灰大卡 + 白色圆角字幕条 + 底部固定大标题 + 橙色时间轴",
+      "reference": "references/tp01-amber-info.md",
+      "preview": "https://aka.doubaocdn.com/s/g4wx45oPmB",
+      "sample": "dou_talk video/03_AI攻克黎曼猜想_v9.mp4",
+      "duration": 101.2,
+      "keyRules": [
+        "字幕条底板常驻，只换文字，不做逐句淡入淡出",
+        "标题只用脚本标题、全片固定、去标点、加粗铺满且左右等距",
+        "素材不重复、不抽动、不带角标，移动时始终填满素材窗",
+        "时间轴在主卡内、标题下方；音效只挂节点"
+      ]
     },
     {
       "id": "TP02",
+      "name": "酒红卡片版",
+      "status": "active",
+      "version": "1.0",
+      "use": "叙事型口播、历史对照、身份反转；红米纸感、杂志化标题",
+      "signature": "深酒红底 + 双层白细框 + 奶白大卡 + 红色字幕条 + 蓝/粉马克笔标题",
+      "reference": "references/tp02-wine-card.md",
+      "preview": "https://aka.doubaocdn.com/s/fQl5RoB0cs",
+      "sample": "dou_talk video/20261126_一百年，中国从求人变成被求/05_一百年_中国从求人变成被求_v2.mp4",
+      "duration": 33.6,
+      "keyRules": [
+        "转场只在章节/时空跳点，样式换着用，其余硬切",
+        "素材内重点字幕跟词级时间轴入场，同时只一条",
+        "视频为主、图片为辅",
+        "字幕底板常驻；样片的 4/3 帧淡入淡出是缺陷，不要复刻"
+      ]
+    },
+    {
+      "id": "TP03",
+      "name": "黑网格灰卡版",
+      "status": "active",
+      "version": "1.0",
+      "use": "工业调查、产业对抗、事实核查；冷灰调、强标题、居中冲击字幕",
+      "signature": "黑底白网格 + 白色外框 + 浅灰大卡 + 三层同心圆角 + 超大描边标题",
+      "reference": "references/tp03-grid-gray.md",
+      "preview": "https://aka.doubaocdn.com/s/RiAVW5WwjI",
+      "sample": "dou_talk video/2026-11-27_04_福特建得起厂，却等不来宁王一个点头_v3/04_福特建得起厂，却等不来宁王一个点头_v3.mp4",
+      "duration": 31.34,
+      "keyRules": [
+        "三层同心圆角 66 / 58 / 46，内缩固定 8 和 12",
+        "标题两行 126px + 76px，顶满范围，下方不留小字",
+        "素材内字幕居中，用 slam/punch/flip/zoom/slide 冲击入场",
+        "BGM 抖音热门、非 AI 生成、增益 0.28"
+      ]
+    }
+  ],
+  "legacy": [
+    {
+      "id": "legacy-TP01",
       "status": "cleared",
-      "notes": "2026-11-30 随模板库清空；说明卡、预览、坐标全部移除"
+      "notes": "2026-11-30 清空前的蓝图资讯版；已删除说明卡、预览与坐标。新 TP01 与之无继承关系"
+    },
+    {
+      "id": "legacy-TP02",
+      "status": "cleared",
+      "notes": "2026-11-30 清空前的红米口播版；已删除说明卡、预览与坐标。新 TP02 与之无继承关系"
     },
     {
       "id": "T01-T03",
