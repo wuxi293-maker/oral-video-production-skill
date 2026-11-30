@@ -11,7 +11,7 @@
 
   <!-- 底部避让 -->
   <rect x="0" y="1620" width="1080" height="300" fill="#FF3B30" opacity="0.22"/>
-  <text x="540" y="1776" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="30" fill="#FFFFFF" opacity="0.9">底部避让 300px（字幕建议 y ≤ 1600）</text>
+  <text x="540" y="1776" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="30" fill="#FFFFFF" opacity="0.9">底部避让 300px（字幕条底边 ≤ 1620）</text>
 
   <!-- 右侧避让 -->
   <rect x="960" y="120" width="120" height="1500" fill="#FF3B30" opacity="0.22"/>
