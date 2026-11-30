@@ -10,7 +10,7 @@
 用法：
   python3 qc_captions.py final.mp4 --json-out caption_qc.json --contact-sheet caption_qc.jpg
 
-  # 自定义区域 x,y,w,h；默认 TP02：120,1132,840,94
+  # 默认区域：1080×1920 底部字幕条 120,1132,840,94
   python3 qc_captions.py final.mp4 --region 120,1132,840,94
 
 注意：
@@ -171,8 +171,8 @@ def write_contact_sheet(
 def main() -> int:
     ap = argparse.ArgumentParser(description="字幕条空白/低文字帧检查")
     ap.add_argument("video")
-    ap.add_argument("--preset", choices=["tp02"], default="tp02", help="内置区域预设；默认 TP02")
-    ap.add_argument("--region", default=None, help="自定义 x,y,w,h；默认 TP02 120,1132,840,94")
+    ap.add_argument("--preset", choices=["bottom"], default="bottom", help="内置区域预设；默认 1080×1920 底部字幕条")
+    ap.add_argument("--region", default=None, help="自定义 x,y,w,h；默认底部字幕条 120,1132,840,94")
     ap.add_argument("--sample-width", type=int, default=420)
     ap.add_argument("--window", type=int, default=3, help="邻域半径（帧）")
     ap.add_argument("--ratio", type=float, default=0.55, help="低于邻域中位数的比例即报警")
@@ -189,8 +189,8 @@ def main() -> int:
         region = parse_region(args.region)
     else:
         region = (120, 1132, 840, 94)
-        if args.preset != "tp02":
-            raise SystemExit("[ERROR] 目前只内置 TP02 字幕区，请用 --region 指定")
+        if args.preset != "bottom":
+            raise SystemExit("[ERROR] 目前只内置底部字幕条区域，请用 --region 指定")
 
     ffmpeg = which("ffmpeg", args.ffmpeg)
     frames, sw, sh = read_gray_frames(ffmpeg, video, region, args.sample_width)
