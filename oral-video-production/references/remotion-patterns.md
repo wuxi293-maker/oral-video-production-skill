@@ -183,7 +183,11 @@ export const enterStyle = (kind: TransitionKind, p: number) => {
 
 ## 5. 标题与卡片
 
-**当前没有模板骨架**（2026-11-30 清空）。新模板落地前，标题、卡片、媒体窗位置都从真实版式量出来，写进新的 `references/tpXX-名称.md`，不要把旧坐标硬套。
+三套模板的精确坐标见：
+
+- `references/tp01-amber-info.md`：黄纸底 + 深灰大卡 + 白色字幕条 + 底部大标题 + 时间轴
+- `references/tp02-wine-card.md`：酒红底 + 双白框 + 奶白卡 + 红色字幕条 + 马克笔标题
+- `references/tp03-grid-gray.md`：黑网格 + 灰卡 + 三层同心圆角 + 超大描边标题
 
 骨架分两层即可：
 
