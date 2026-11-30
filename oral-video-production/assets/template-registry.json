@@ -82,6 +82,6 @@
       "notes": "旧资讯视频三套包装模板；不与 TP 编号混用，不作为现行调用入口"
     }
   ],
-  "sourceOfTruth": "dou_talk video/模板库/口播模版库",
-  "mirrorNote": "本文件是口播模版库 模板注册表.json 的镜像；reference 指向本 Skill 内说明卡。不一致时以口播模版库为准。"
+  "sourceOfTruth": "dou_talk video/模板库/口播模板库",
+  "mirrorNote": "本文件是口播模板库 模板注册表.json 的镜像；reference 指向本 Skill 内说明卡。不一致时以口播模板库为准。"
 }
