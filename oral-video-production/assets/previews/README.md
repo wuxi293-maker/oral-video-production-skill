@@ -1,13 +1,13 @@
 # 预览图说明
 
+当前没有模板预览图（2026-11-30 模板清空）。
+
 仓库不保存 JPG 二进制预览图，避免仓库体积膨胀；Skill 运行与渲染不依赖这些文件。
 
-- TP01 蓝图资讯版预览：`https://aka.doubaocdn.com/s/GmGsj9ELU5`
-- TP02 红米口播版预览：`https://aka.doubaocdn.com/s/pqeq6n5JgQ`
+新增模板后，在 `assets/template-registry.json` 里用 `previewCdn` 字段登记预览链接；本地需要离线预览时，可把图片放到：
 
-本地安装后如需离线预览，可把对应图片放到：
+- `assets/previews/<TPxx>_<名称>.jpg`
 
-- `assets/previews/TP01_blueprint.jpg`
-- `assets/previews/TP02_red_cream.jpg`
+## 待办
 
-`template-registry.json` 已改用 `previewCdn` 字段，不强制本地文件。
+- 暂无
