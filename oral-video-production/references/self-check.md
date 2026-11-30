@@ -86,7 +86,7 @@ python3 scripts/qc_captions.py <final.mp4> \
   --contact-sheet caption_qc.jpg
 ```
 
-脚本会逐帧计算字幕条区域的边缘能量，找出“文字接近空白”的帧并输出联系表。默认区域是 TP02 字幕条；TP01 没有底部字幕条，不跑或改用 `--region`。TP02 样例 v1/v2 的 `Subtitle` 对每条字幕做 4 帧淡入、3 帧淡出，每个句界都出现 1 帧空白；`qc_captions.py` 在 v2 检出 20 段（19 个句界 + 末帧）。新片不要复刻，底部整句字幕改为瞬时换字。
+脚本会逐帧计算字幕条区域的边缘能量，找出“文字接近空白”的帧并输出联系表。默认区域是 1080×1920 的底部字幕条；版式没有底部字幕条、或字幕条不在默认位置时，用 `--region` 指向实际文字区。历史上曾出现“底部整句字幕逐句 4 帧淡入、3 帧淡出”的实现，导致每个句界空一帧，新片不要复刻，底部整句字幕一律瞬时换字。
 
 ### 通过标准
 
@@ -120,8 +120,8 @@ python3 scripts/qc_captions.py <final.mp4> \
 
 - 底部字幕在 `y ≤ 1600`，距底边至少约 300px。
 - 标题、关键数据、重点提示不被右侧 120px / 顶部 120px / 底部 300px 覆盖。
-- TP02 字幕条在 `y 1132–1226`，天然在安全区；仍需检查重点提示是否右移过多。
-- TP01 信息卡在 `bottom 300`（`top 1282`），已在保守安全区内；发布前仍需叠图核对实际 UI。
+- 字幕条、信息卡这类常驻元素整体放在保守安全区内；贴底时先上移，不要靠透明度掩盖遮挡。
+- 新版式落地后，把实际字幕条/信息卡坐标写进对应模板说明，方便下次直接核对。
 - 发布预览里，字幕不被文案、按钮、进度条遮挡；关键画面不被裁切。
 
 ### 做法
@@ -150,14 +150,14 @@ python3 scripts/qc_captions.py <final.mp4> \
 
 ```json
 {
-  "video": "05_一百年_中国从求人变成被求_v2.mp4",
-  "template": "TP02",
-  "duration": 33.6,
+  "video": "2026-11-27_04_福特建得起厂_v3.mp4",
+  "template": "无（自定版式）",
+  "duration": 31.3,
   "technical": {"pass": true, "blackFrames": [], "freezeWarnings": ["28.4-29.5"]},
   "audioVisualMatch": {"pass": true, "notes": "12 个关键句逐句核对；2 处 0.2s 偏差已修"},
-  "assetIssues": {"pass": true, "notes": "无黑帧/水印/拉伸；catl_cell2 慢推被 freezedetect 误报，已回帧确认"},
+  "assetIssues": {"pass": true, "notes": "无黑帧/水印/拉伸；静图慢推被 freezedetect 误报，已回帧确认"},
   "subtitleFlicker": {"pass": true, "notes": "20 次切换逐次看 3 帧；底板常驻，无空帧"},
-  "douyinSafeArea": {"pass": true, "notes": "字幕 y1132-1226；右侧 120px 无关键信息；发布预览已核对"},
+  "douyinSafeArea": {"pass": true, "notes": "字幕条在底部安全区内；右侧 120px 无关键信息；发布预览已核对"},
   "result": "pass",
   "fixes": []
 }
