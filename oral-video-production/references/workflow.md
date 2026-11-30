@@ -5,9 +5,9 @@
 开工前确认：
 
 - 脚本链接与章节/标题；只读指定段落。
-- 模板：只从口播模板库取用（`dou_talk video/模板库/口播模板库/模板注册表.json` → 说明卡）；云端读不到本机库时用 Skill 内镜像，二者不一致以库为准。
+- 模板：先读脚本，再从口播模板库取用（`dou_talk video/模板库/口播模板库/模板注册表.json` → 说明卡）；用户给参考图/参考视频时，参考作为 `candidate`，静帧确认后再做样片。云端读不到本机库时用 Skill 内镜像，二者不一致以库为准。
 - 配音文件：采样率、声道、时长。
-- 特殊要求：标题行数、素材方向、封面、平台、是否需要口播。
+- 特殊要求：标题行数、素材方向、封面、平台、口播形式/是否需要出镜。
 - 可用素材：用户链接、官方图、实拍片段、需要检索的关键词。
 
 缺关键材料时先列缺口；不猜数字、日期、人名、事实表述。
@@ -65,7 +65,7 @@ ffmpeg -y -i compressed.wav \
 | 字段 | 说明 |
 |---|---|
 | shot_id | 唯一 id |
-| start / end | 帧号，30fps |
+| start / end | 秒，30fps 时间轴 |
 | duration | 秒，按语音/语义 |
 | kind | image / video |
 | src | 素材路径 |
@@ -80,7 +80,7 @@ ffmpeg -y -i compressed.wav \
 
 - 口播不固定单镜时长；一句可以对应一镜，也可以跨两镜、三镜。
 - 资讯按信息点切；不套 3 秒公式。
-- 相邻镜头景别、色调、构图要拉开；同一素材不重复。
+- 相邻镜头景别、色调、构图要拉开；同一素材可重复，但不得复用同一时间区间/同一段画面；同一素材尽量避免反复出现。
 - 先排“台词—画面”对应，再调时长；不要为了卡点把画面提前/延后太多。
 
 ## 4. 素材准备
@@ -88,13 +88,19 @@ ffmpeg -y -i compressed.wav \
 ### 4.1 实拍转 30fps CFR
 
 ```bash
+# 模式 A：保时长，只补/抽帧到 30fps CFR（setpts 不参与）
 ffmpeg -y -i input.mp4 \
-  -vf "setpts=PTS/1.0,fps=30" \
+  -vf "fps=30" \
+  -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p -an output_30fps.mp4
+
+# 模式 B：改速度后再转 30fps（示例：25fps 源放慢到 30fps 时间轴，时长 ×1.2）
+ffmpeg -y -i input.mp4 \
+  -vf "setpts=PTS*30/25,fps=30" \
   -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p -an output_30fps.mp4
 ```
 
-- 不做运动插帧；用 `setpts` 对齐源帧，避免周期性快慢帧。
-- 25fps 素材可直接 `fps=30`；23.976 素材按实际比例调整 `setpts`。
+- 不做运动插帧；模式 A 用于大多数“只统一帧率、不改速度”的素材。
+- `setpts=PTS/1.0` 是 no-op，不要再用；模式 B 的倍率按“目标帧率 / 源帧率”写，改速度会改变时长，镜头表要同步重算。
 - 检查快速运动处无鬼影/撕裂；有则换素材。
 
 ### 4.2 图片
@@ -135,7 +141,7 @@ project/
 └── remotion.config.ts
 ```
 
-- `Root.tsx` 的 `durationInFrames` 取最后一个镜头 `end`。
+- `Root.tsx` 的 `durationInFrames` 取 `Math.ceil(最后一个镜头 end × 30)`；最后镜头要覆盖整个 Composition，避免末帧黑。
 - `OralVideo.tsx` 负责版式与图层；`data.ts` 负责镜头/转场/字幕/重点提示。
 - 组件骨架见 `references/remotion-patterns.md`。
 - 视频用 `OffthreadVideo`；图片用 `Img`。
@@ -144,8 +150,8 @@ project/
 ## 6. 声音
 
 - 人声：`<Audio src={staticFile("audio/voice.wav")} />`
-- BGM：`volume={0.20}`；用抖音热门曲，不用 AI 生成。
-- 音效：`Sequence from={节点帧}` + `<Audio volume={...} />`；只挂段落节点，不逐镜添加，密度按片长和段落数决定。
+- BGM：`volume={0.20}`；用抖音热门曲，不用 AI 生成。优先从 `assets/audio/bgm/` 资产库选，再按片子替换。
+- 音效：`Sequence from={节点帧}` + `<Audio volume={...} />`；只挂段落节点，不逐镜添加，密度按片长和段落数决定。优先从 `assets/audio/sfx/` 资产库选。
 - 混音后检查：人声清晰、BGM 不压字、无爆音/削波。
 
 ## 7. 渲染
@@ -164,7 +170,7 @@ npx remotion render src/index.ts OralVideo out/master.mp4 \
 ## 8. 自检与交付
 
 1. 运行 `scripts/qc_video.py` 做技术检查。
-2. 运行 `scripts/qc_captions.py` 查字幕条空白帧，回看联系表。
+2. 运行 `scripts/qc_captions.py --fps 30` 查字幕条空白帧；`PASS/REVIEW/FAIL` 三态，`REVIEW` 回看联系表。
 3. 按 `references/self-check.md` 做四项人工检查。
 4. 不通过 → 修 → 重渲染 → 再检。
 5. 通过 → 上传 CDN → 发 mp4 链接 → 用户确认 → 落本地。
