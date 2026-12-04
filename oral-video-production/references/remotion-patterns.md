@@ -13,6 +13,7 @@ export type Shot = {
   end: number;            // 秒，不含
   tone?: "mono" | "paper" | "color";
   objectPosition?: string;
+  fit?: "cover" | "contain";   // 普通画面 cover；地图/图表等信息型素材可 contain
   zoom?: [number, number];
   pan?: [number, number, number, number];
   startFrom?: number;     // 源素材起始秒；ShotLayer 内 ×30 转帧
@@ -40,7 +41,7 @@ export type Callout = {
 export type Caption = { start: number; end: number; text: string };
 
 export type OralVideoProps = {
-  titleLines: [string, string];
+  titleLines: string[];       // 2–3 行，按脚本语义分
   shots: Shot[];
   transitions: Record<number, Transition>; // key = 切点秒
   callouts: Callout[];
@@ -97,7 +98,7 @@ const ShotLayer = ({ shot }: { shot: Shot }) => (
         style={{
           width: "100%",
           height: "100%",
-          objectFit: "cover",
+          objectFit: shot.fit ?? "cover",
           objectPosition: shot.objectPosition ?? "center",
         }}
       />
@@ -107,7 +108,7 @@ const ShotLayer = ({ shot }: { shot: Shot }) => (
         style={{
           width: "100%",
           height: "100%",
-          objectFit: "cover",
+          objectFit: shot.fit ?? "cover",
           objectPosition: shot.objectPosition ?? "center",
         }}
       />
@@ -115,6 +116,8 @@ const ShotLayer = ({ shot }: { shot: Shot }) => (
   </AbsoluteFill>
 );
 ```
+
+- 普通画面 `fit` 用 `cover`；地图/图表等必须完整读的信息型素材用 `contain`，黑底留边可以接受，不拉伸、不裁主体。
 
 渲染时给前一镜延长转场帧，当前镜从切点进入：
 
@@ -196,7 +199,7 @@ export const enterStyle = (kind: TransitionKind, p: number) => {
 
 ## 5. 标题与卡片
 
-四套模板的精确坐标见：
+各模板的精确坐标见对应说明卡（本文件不复制模板坐标）：
 
 - `references/tp01-amber-info.md`：黄纸底 + 深灰大卡 + 白色字幕条 + 底部大标题 + 时间轴
 - `references/tp02-wine-card.md`：酒红底 + 双白框 + 奶白卡 + 红色字幕条 + 马克笔标题
@@ -215,8 +218,8 @@ export const enterStyle = (kind: TransitionKind, p: number) => {
 ```
 
 - 同一容器体系内，嵌套圆角要同心：外卡半径最大，每向内缩一圈，半径同步减掉 inset。
-- 媒体窗、信息卡、字幕条共用同一套半径规则，别各写一套；**贴合接缝/分段圆角**（如 TP02 的 38/0、0/34）是明确例外，按模板说明卡处理。
-- 标题左对齐、加粗，宽度铺满卡内安全区，不满行才缩字号。
+- 媒体窗、信息卡、字幕条共用同一套半径规则，别各写一套；**贴合接缝/分段圆角**（如 TP02 的 38/0、0/34）、**模板明确无圆角/直角/独立压边框**（TP04、TP05、TP06、TP07 的外框裁切）是明确例外，按模板说明卡处理，不强行套同心。
+- 标题按模板选择居中或左对齐；加粗，宽度铺满卡内安全区，不满行才缩字号，不强行把左对齐/居中互换。
 
 ## 6. 底部字幕：常驻底板
 
@@ -274,7 +277,7 @@ const CaptionBar = ({ text }: { text: string }) => {
 };
 ```
 
-上面是中性占位实现，颜色、圆角、描边、字号都按新模板替换。`fitFontSize` 是近似测量，不能保证所有字体完全一致；交付前用 `qc_captions.py` 的文字 bbox 检查兜底，不要用 `overflow:hidden` 静默裁字。
+上面是中性占位实现，颜色、圆角、描边、字号都按新模板替换。`fitFontSize` 是近似测量，不能保证所有字体完全一致；交付前用 `qc_captions.py` 的低文字帧/边缘检查兜底，不要用 `overflow:hidden` 静默裁字。
 
 主组件里只算当前字幕，**不要条件挂载整条字幕**：
 
@@ -290,7 +293,7 @@ const caption = captions.find((c) => t >= c.start && t < c.end)?.text ?? "";
 ```tsx
 const CalloutLayer = ({ c, frame }: { c: Callout; frame: number }) => {
   const t = frame / 30;
-  if (t < c.start || t >= c.end) return null;
+  if (t < c.start || t >= c.end) return null; // 仅重点提示层可整条返回 null；CaptionBar 不能
   const local = Math.round((t - c.start) * 30);
   const p = interpolate(local, [0, 10], [0, 1], {
     ...clamp,
@@ -326,6 +329,8 @@ const CalloutLayer = ({ c, frame }: { c: Callout; frame: number }) => {
 
 ```tsx
 const {durationInFrames} = useVideoConfig();
+// 占位值：按 BGM 与人声响度实测，0.20 只是起调基准，不是固定值
+const bgmVolume = 0.14;
 
 <Audio src={staticFile("audio/voice.wav")} />
 {bgm ? (
@@ -333,7 +338,7 @@ const {durationInFrames} = useVideoConfig();
     src={staticFile(bgm)}
     loop
     volume={(f) =>
-      interpolate(f, [0, 12, durationInFrames - 36, durationInFrames], [0, 0.2, 0.2, 0], {
+      interpolate(f, [0, 12, durationInFrames - 28, durationInFrames], [0, bgmVolume, bgmVolume, 0], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })
